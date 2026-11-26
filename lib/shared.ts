@@ -13,6 +13,6 @@ export const frontRoute = "/front";
 // fill this with your actual GitHub info, for example:
 export const gitConfig = {
   user: "saeed0920",
-  repo: "docs",
+  repo: "docs-blogs",
   branch: "main",
 };

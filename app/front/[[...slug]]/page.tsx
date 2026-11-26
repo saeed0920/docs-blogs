@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
+import { PageActions } from "@/components/page-actions";
 
 export default async function Page(props: PageProps<"/front/[[...slug]]">) {
   const params = await props.params;
@@ -21,6 +22,7 @@ export default async function Page(props: PageProps<"/front/[[...slug]]">) {
     <DocsPage toc={page.data.toc} full={page.data.full} dir={page.data.dir}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
+      <PageActions section="front" slugs={page.slugs} path={page.path} />
       <DocsBody>
         <MDX
           components={getMDXComponents({

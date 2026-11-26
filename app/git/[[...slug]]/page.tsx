@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
+import { PageActions } from "@/components/page-actions";
 
 export default async function Page(props: PageProps<"/git/[[...slug]]">) {
   const params = await props.params;
@@ -24,6 +25,7 @@ export default async function Page(props: PageProps<"/git/[[...slug]]">) {
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
+      <PageActions section="git" slugs={page.slugs} path={page.path} />
       <DocsBody>
         <MDX
           components={getMDXComponents({
