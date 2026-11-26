@@ -1,0 +1,206 @@
+---
+title: "DOM Practice: Post Card"
+description: Make a static Instagram-style post work, one small DOM skill per level — likes, comments, and a photo slider.
+---
+
+import { Accordions, Accordion } from 'fumadocs-ui/components/accordion';
+
+# DOM Practice: Post Card
+
+**Goal:** Repeat the basic DOM moves until they feel easy: find an element, change it, react to a click.
+
+**Before you start:** [Browser: Document, Events, Interfaces](/front/js/08-browser-document-events-interfaces).
+
+## The plan
+
+| Time | Part |
+| --- | --- |
+| 20 min | Homework check from session 8 |
+| 40 min | The 6 moves below, live in the browser console |
+| 60 min | The Post Card task, level by level |
+
+## The 6 moves
+
+Everything today is one of these. Try each one in the console on any page.
+
+```js
+// 1. Find
+const title = document.querySelector("h1");
+const allLinks = document.querySelectorAll("a");
+
+// 2. Change text
+title.textContent = "Hello DOM";
+
+// 3. Change style with a class (not element.style)
+document.body.classList.toggle("dark");
+
+// 4. Read and change attributes
+const img = document.querySelector("img");
+img.src = "other.png";
+img.hidden = true;
+
+// 5. Create and remove
+const li = document.createElement("li");
+li.textContent = "New item";
+document.querySelector("ul").append(li);
+li.remove();
+
+// 6. React to a click
+title.addEventListener("click", () => {
+  title.textContent = "Clicked!";
+});
+```
+
+<Callout type="warn">
+`textContent` is always a **string**. `"1" + 1` is `"11"`. Use `Number(likes.textContent)` before you do math.
+</Callout>
+
+## Task: Post Card
+
+You get a finished design with no JavaScript. Your job is to make it work.
+
+**Start:**
+
+![Starting post card: white heart, 0 likes, comments hidden](/images/front/js/09-post-start.png)
+
+**Goal, after a like, opening comments, posting "Nice photo!", and pressing ▶:**
+
+![Finished post card: red heart, 1 like, two comments, second photo](/images/front/js/09-post-done.png)
+
+### Setup
+
+1. Make a folder `post-card/`.
+2. Save the starter below as `index.html`.
+3. Download the photos into the same folder: [photo1.svg](/front/dom-post/photo1.svg), [photo2.svg](/front/dom-post/photo2.svg), [photo3.svg](/front/dom-post/photo3.svg). Any 3 images work too.
+4. Open `index.html` in the browser. Write your code inside the empty `<script>`.
+
+<Accordions>
+  <Accordion title="Starter: index.html (HTML + CSS, no JS)">
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Post Card</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #fafafa; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .post { width: 360px; background: white; border: 1px solid #dbdbdb; border-radius: 12px; overflow: hidden; }
+    .post header { display: flex; align-items: center; gap: 10px; padding: 12px; font-weight: 600; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); }
+    .photo-box { position: relative; }
+    #photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; user-select: none; }
+    .nav { position: absolute; top: 50%; translate: 0 -50%; border: 0; border-radius: 50%; width: 28px; height: 28px; background: #fffc; cursor: pointer; }
+    #prev { left: 8px; } #next { right: 8px; }
+    .actions { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+    #like { font-size: 24px; background: none; border: 0; cursor: pointer; padding: 0; }
+    #toggle { margin-left: auto; background: none; border: 0; color: #737373; cursor: pointer; }
+    #comments { list-style: none; margin: 0; padding: 0 12px 8px; }
+    #comments li { padding: 4px 0; }
+    form { display: flex; border-top: 1px solid #efefef; }
+    #text { flex: 1; border: 0; padding: 12px; font: inherit; }
+    #send { border: 0; background: none; color: #0095f6; font-weight: 600; padding: 0 12px; cursor: pointer; }
+    body.dark { background: #000; color: #f5f5f5; }
+    body.dark .post { background: #121212; border-color: #333; }
+  </style>
+</head>
+<body>
+  <article class="post">
+    <header><span class="avatar"></span> saeed.codes</header>
+    <div class="photo-box">
+      <img id="photo" src="photo1.svg" alt="Post photo">
+      <button id="prev" class="nav">◀</button>
+      <button id="next" class="nav">▶</button>
+    </div>
+    <div class="actions">
+      <button id="like">🤍</button>
+      <span><b id="likes">0</b> likes</span>
+      <button id="toggle">Show comments</button>
+    </div>
+    <ul id="comments" hidden>
+      <li><b>sara</b> So cute!</li>
+    </ul>
+    <form id="form">
+      <input id="text" placeholder="Add a comment…">
+      <button id="send">Post</button>
+    </form>
+  </article>
+
+  <script>
+    // Your code here. Start with level 1.
+  </script>
+</body>
+</html>
+```
+
+  </Accordion>
+</Accordions>
+
+### Levels
+
+Do them in order. Finish one, test it, then move on.
+
+| Level | Task | You practice |
+| --- | --- | --- |
+| ⭐ 1 | Click 🤍 → it becomes ❤️. Click again → 🤍 | `textContent`, `click` |
+| ⭐ 2 | The like count goes +1 on like and −1 on unlike | `Number()`, update text |
+| ⭐ 3 | **Show comments** shows the list. The button text becomes **Hide comments**, and back | `hidden` attribute |
+| ⭐⭐ 4 | **Post** adds the input text as a new comment and clears the input. Empty text adds nothing | `submit`, `preventDefault`, `createElement`, `append` |
+| ⭐⭐ 5 | Double-click the photo → like. A second double-click does **not** unlike | `dblclick` |
+| 🏆 Bonus | ◀ ▶ switch between the 3 photos. After the last photo, ▶ goes back to the first | array + index, change `src` |
+
+<Callout type="info">
+Stuck? Say out loud: **which element** changes, **what** changes on it, and **which event** starts it. That is the whole task, every time.
+</Callout>
+
+### Check your work
+
+Paste this in the console after each level. Every line must pass with no `Assertion failed`.
+
+```js
+const $ = (s) => document.querySelector(s);
+
+// Level 1 + 2
+$("#like").click();
+console.assert($("#like").textContent === "❤️", "level 1: heart should be red");
+console.assert($("#likes").textContent === "1", "level 2: likes should be 1");
+$("#like").click();
+console.assert($("#likes").textContent === "0", "level 2: unlike should go back to 0");
+
+// Level 3
+$("#toggle").click();
+console.assert($("#comments").hidden === false, "level 3: comments should show");
+console.assert($("#toggle").textContent === "Hide comments", "level 3: button text");
+
+// Level 4
+const before = $("#comments").children.length;
+$("#text").value = "test";
+$("#send").click();
+console.assert($("#comments").children.length === before + 1, "level 4: one new comment");
+console.assert($("#text").value === "", "level 4: input should be empty");
+$("#send").click();
+console.assert($("#comments").children.length === before + 1, "level 4: empty adds nothing");
+```
+
+## Review questions
+
+<Accordions>
+  <Accordion title="Why does 0 + 1 sometimes show 01?">
+    `textContent` returns the string `"0"`. `"0" + 1` joins strings. Convert first with `Number(...)`.
+  </Accordion>
+  <Accordion title="Why use the hidden attribute instead of style.display = 'none'?">
+    `hidden` is one boolean. It is easy to read and flip: `list.hidden = !list.hidden`. The style property mixes JS with CSS.
+  </Accordion>
+  <Accordion title="Why does clicking Post reload the page without preventDefault?">
+    The button is inside a `<form>`. Submitting a form navigates by default. `event.preventDefault()` stops that so your code can handle it.
+  </Accordion>
+  <Accordion title="Levels 2 and 5 both add a like. How do you avoid writing it twice?">
+    Put it in one function, for example `setLiked(true)`, and call it from both the click and the double-click.
+  </Accordion>
+</Accordions>
+
+## Homework
+
+Add a 🌙 button to the post header. Clicking it toggles the `dark` class on `<body>` (the CSS is already in the starter). The button shows 🌙 in light mode and ☀️ in dark mode. Add one `console.assert` that checks `document.body.classList.contains("dark")` after one click.
+
+**Due:** ____

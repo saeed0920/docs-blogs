@@ -1,0 +1,192 @@
+---
+title: "Browser: Document, Events, Interfaces"
+description: Find and update DOM elements, trace browser events, and build an interactive list with a native HTML form.
+---
+
+import { Accordions, Accordion } from 'fumadocs-ui/components/accordion';
+
+# Browser: Document, Events, Interfaces
+
+**Goal:** Build a page that reads user input, updates the document, and handles interactions without reloading.
+
+**Before you start:** Know [functions](/front/js/05-functions), [objects](/front/js/07-objects), and basic [HTML forms](/front/html-tags).
+
+This lesson follows the progression of [javascript.info — Browser: Document, Events, Interfaces](https://javascript.info/#tab-2). Work through the examples in a browser, not Node: `document` is provided by the browser, not by the JavaScript language.
+
+## 1. Document: read and change the DOM
+
+The browser parses HTML into a tree of objects called the **Document Object Model (DOM)**. `window` represents the window running your script; `window.document` (or `document`) is the entry point to the page's DOM. Changing the DOM changes the current page, not the original HTML file on disk. In DevTools, inspect the **Elements** panel to see the current tree.
+
+```html
+<ul id="tasks">
+  <li class="task">Read the lesson</li>
+  <li class="task">Try the lab</li>
+</ul>
+```
+
+Run this in the console of a page containing that markup:
+
+```js
+const tasks = document.querySelector("#tasks");
+const firstTask = tasks.querySelector(".task");
+const originalTasks = tasks.querySelectorAll(".task");
+
+firstTask.classList.add("done");
+const nextTask = document.createElement("li");
+nextTask.classList.add("task");
+nextTask.textContent = "Explain how events bubble";
+tasks.append(nextTask);
+
+console.log(originalTasks.length); // 2: querySelectorAll returns a snapshot
+console.log(tasks.children.length); // 3: children is a live collection
+```
+
+- `querySelector()` returns the first match or `null`. If you get `null`, check the selector and whether the HTML has been parsed yet.
+- `querySelectorAll()` returns a static `NodeList`: later additions do not change its membership, but you can still modify the elements in it.
+- `children` contains only elements. `childNodes` also includes text and comment nodes, so indentation can show up as text nodes.
+- Use `textContent` for text, especially user input. Setting `innerHTML` asks the browser to parse markup instead.
+
+**Read next:** [DOM tree](https://javascript.info/dom-nodes) · [Searching elements](https://javascript.info/searching-elements-dom) · [Modifying the document](https://javascript.info/modifying-document)
+
+## 2. Events: listen, then trace the path
+
+An **event** tells you something happened: a button was activated, a field changed, or a form was submitted. `addEventListener()` takes an event type and a function to call later. Pass the function, not the result of calling it.
+
+```html
+<div id="toolbar">
+  <button type="button"><span>Save</span></button>
+</div>
+<script>
+  const toolbar = document.querySelector("#toolbar");
+  const button = toolbar.querySelector("button");
+
+  toolbar.addEventListener("click", () => console.log("toolbar capture"), { capture: true });
+  button.addEventListener("click", () => console.log("button"));
+  toolbar.addEventListener("click", (event) => {
+    console.log("toolbar bubble", event.target.tagName, event.currentTarget.id);
+  });
+</script>
+```
+
+Click directly on **Save**. Predict the order before reading the console:
+
+1. **Capture:** the event travels down through ancestors. The toolbar logs `toolbar capture`.
+2. **Target:** the event reaches the `<span>` you clicked. It has no listener.
+3. **Bubble:** the event travels back up. The button logs `button`, then the toolbar logs `toolbar bubble SPAN toolbar`.
+
+`event.target` is where the click started; `event.currentTarget` is the element running the current listener. Not every event bubbles: `focus` does not, while `focusin` does.
+
+**Delegation** means listening on a stable parent instead of attaching a listener to every child. For a click, use `event.target.closest("button")` to find the button even when someone clicks a nested label or icon. Check that the matched button belongs to your container. Children added later already work with this listener.
+
+**Read next:** [Introduction to browser events](https://javascript.info/introduction-browser-events) · [Bubbling and capturing](https://javascript.info/bubbling-and-capturing) · [Event delegation](https://javascript.info/event-delegation)
+
+## 3. Interfaces: start with native controls
+
+A `<button>` already supports keyboard activation. A `<label>` gives a form input an accessible name. A `<form>` knows how to submit. Use those behaviors rather than recreating them with clickable `<div>` elements.
+
+| You want to… | Use… |
+| --- | --- |
+| React to typing in a text field | `input` and the field's `.value` |
+| Handle a submitted form | `submit` on the form, not `click` on the submit button |
+| Keep the page in place while handling submission | `event.preventDefault()` in the submit listener |
+| Ensure the DOM exists before your script looks it up | Place the script after the markup, as in the lab, or use `defer` on an external classic script |
+
+`preventDefault()` cancels a cancelable event's default browser action, such as form submission. It does not stop other listeners from running. `stopPropagation()` stops the event from traveling farther along its path, but does not cancel the default action. Ordinary delegation needs neither for clicks on `type="button"` controls.
+
+**Read next:** [Browser default actions](https://javascript.info/default-browser-action) · [Form controls](https://javascript.info/forms-controls) · [Form submission](https://javascript.info/forms-submit) · [Page loading](https://javascript.info/onload-ondomcontentloaded)
+
+## Lab: build a task list
+
+Save this as `tasks.html` and open it in a browser. Add tasks both by clicking **Add** and by pressing Enter in the input. Remove one by clicking the text inside its **Remove** button.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Task list</title>
+<h1>Task list</h1>
+
+<form id="task-form">
+  <label for="task-title">New task</label>
+  <input id="task-title" required>
+  <button type="submit">Add</button>
+</form>
+<p id="status" role="status"></p>
+<ul id="tasks"></ul>
+
+<script>
+  const form = document.querySelector("#task-form");
+  const input = document.querySelector("#task-title");
+  const list = document.querySelector("#tasks");
+  const statusMessage = document.querySelector("#status");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = input.value.trim();
+    if (!title) {
+      statusMessage.textContent = "Enter a task, not just spaces.";
+      input.focus();
+      return;
+    }
+
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    const remove = document.createElement("button");
+    const removeText = document.createElement("span");
+
+    label.textContent = title;
+    remove.type = "button";
+    remove.setAttribute("aria-label", `Remove ${title}`);
+    removeText.textContent = "Remove";
+    remove.append(removeText);
+    item.append(label, " ", remove);
+    list.append(item);
+
+    statusMessage.textContent = `Added: ${title}`;
+    form.reset();
+    input.focus();
+  });
+
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || !list.contains(button)) return;
+
+    const item = button.closest("li");
+    statusMessage.textContent = `Removed: ${item.firstElementChild.textContent}`;
+    item.remove();
+    input.focus();
+  });
+</script>
+</html>
+```
+
+`required` stops empty submissions before the listener runs. The `trim()` check rejects input that contains only whitespace. The list lives in the DOM for this exercise, so a reload clears it.
+
+**Check yourself:** Reload to start empty. Try submitting spaces, then add two tasks, including `<b>Learn DOM</b>`. The angle brackets should appear as text. Before removing anything, paste this into DevTools:
+
+```js
+const items = document.querySelector("#tasks");
+console.assert(items.children.length === 2, "Only two tasks should be added");
+items.querySelector("button span").click();
+console.assert(items.children.length === 1, "A nested click should remove one task");
+```
+
+## Review questions
+
+<Accordions>
+  <Accordion title="Why does querySelector sometimes return null?">
+    No element matches in the scope you searched. Check the selector and whether the browser has parsed the matching markup before the script runs.
+  </Accordion>
+  <Accordion title="In the lab, what are target and currentTarget when you click Remove text?">
+    The target is the span inside the button. The current target is the list, where the delegated listener is registered. `closest("button")` connects the two.
+  </Accordion>
+  <Accordion title="Why listen for submit instead of clicking Add?">
+    Submit represents the form action, including implicit submission with Enter. It works with native validation and gives you one place to cancel navigation and handle the data.
+  </Accordion>
+</Accordions>
+
+## Homework
+
+Add a checkbox with a label to each task. Listen for `change` on the list and update a visible count of unfinished tasks after adding, checking, unchecking, or removing a task. Keep the controls usable with Tab and Space. Add a `console.assert` that checks the count after marking one of two tasks complete.
+
+**Due:** ____

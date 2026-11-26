@@ -17,6 +17,9 @@
     "06b-cinema-mission",
     "07-objects",
     "07b-shop-session",
-    "07b-shop-session-fa"
+    "07b-shop-session-fa",
+    "---Phase 2 — Browser---",
+    "08-browser-document-events-interfaces",
+    "09-dom-practice"
   ]
 }
