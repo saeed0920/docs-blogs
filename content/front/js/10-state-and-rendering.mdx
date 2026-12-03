@@ -1,0 +1,130 @@
+---
+title: "State and Rendering: What the Post Remembers"
+description: Rebuild the same post card around one JavaScript object so the heart, comments, and photo always reflect what the app knows.
+---
+
+import { Accordions, Accordion } from 'fumadocs-ui/components/accordion';
+
+# State and Rendering: What the Post Remembers
+
+Your post card works. Now imagine you change the like counter in DevTools from `1` to `99`, then click the heart. Does your code trust the number on the screen, or does it know whether you liked the post?
+
+That's the distinction we're after today. **State** is what your program remembers. **Rendering** is showing that state on the page. The heart and the number are two ways to show the same fact, so you only need one boolean to store it.
+
+**Before you start:** Make a copy of your [Session 9 Post Card](/front/js/09-dom-practice). Keep the HTML and CSS. Change the script one feature at a time, replacing old handlers rather than running both versions.
+
+## Start with the heart
+
+Near the top of your script, describe a fresh post. The first comment is already in your starter HTML; in the next step, the array will take over as its source.
+
+```js
+const state = {
+  liked: false,
+  comments: [{ author: "sara", text: "So cute!" }],
+  photoIndex: 0,
+};
+```
+
+Remove the old heart click and photo double-click handlers. Then add this:
+
+```js
+const likeButton = document.querySelector("#like");
+const likeCount = document.querySelector("#likes");
+
+function renderLike() {
+  likeButton.textContent = state.liked ? "❤️" : "🤍";
+  likeCount.textContent = state.liked ? "1" : "0";
+}
+
+function setLiked(liked) {
+  state.liked = liked;
+  renderLike();
+}
+
+likeButton.addEventListener("click", () => setLiked(!state.liked));
+document.querySelector("#photo").addEventListener("dblclick", () => setLiked(true));
+renderLike();
+```
+
+A click toggles the boolean. A double-click sets it to `true`, even if it's already `true`. Both use the same render function, and neither reads `#likes`. Try the DevTools experiment again: the next interaction should show `0` or `1`, not calculate from `99`.
+
+## Give comments the same treatment
+
+In Session 9, submitting the form created a DOM node directly. Now the handler reads the input, but it doesn't need to know how a comment row is built. Replace the old submit handler with this code. Keep the existing Show/Hide button: `renderComments()` replaces the list's children, not the list itself.
+
+```js
+const commentList = document.querySelector("#comments");
+const commentForm = document.querySelector("#form");
+const commentInput = document.querySelector("#text");
+
+function renderComments() {
+  commentList.replaceChildren(...state.comments.map(({ author, text }) => {
+    const row = document.createElement("li");
+    const label = document.createElement("b");
+    label.textContent = author;
+    row.append(label, ` ${text}`);
+    return row;
+  }));
+}
+
+function addComment(rawText) {
+  const text = rawText.trim();
+  if (!text) return;
+  state.comments.push({ author: "you", text });
+  renderComments();
+}
+
+commentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  addComment(commentInput.value);
+  commentInput.value = "";
+});
+renderComments();
+```
+
+`addComment("Nice photo!")` works from the console, too. No click required. If the list is hidden, open it to see the new comment. One small detail worth keeping: `append()` inserts that string as text, so a comment like `<b>hi</b>` displays the angle brackets instead of turning into HTML.
+
+## Your turn
+
+1. **Move the slider into state.** Make `renderPhoto()` set the photo's `src` from `photos[state.photoIndex]`. Next and Previous should update the index, then call `renderPhoto()`. Check both wraparounds: last to first, and first to last. If you skipped the slider in Session 9, start with the three filenames from that lesson.
+2. **Bring Delete back.** Create the Delete buttons inside `renderComments()` for comments with `author === "you"`. Remove the selected entry from `state.comments`, then render again. Try the two identical comments from Session 9. If you delete only the DOM row, the next render brings it back. That's a useful clue about what your code actually changed.
+
+### Check your work
+
+Run this in the console on a fresh page after the like and comment steps. It checks that rendering trusts state and that comments can be added without the form.
+
+```js
+setLiked(true);
+likeCount.textContent = "99";
+renderLike();
+console.assert(likeCount.textContent === "1", "Render should trust state, not the counter");
+
+const before = state.comments.length;
+addComment("Nice photo!");
+addComment("   ");
+console.assert(state.comments.length === before + 1, "Only nonblank text should be saved");
+console.assert(commentList.children.length === state.comments.length, "One row per comment");
+console.assert(commentList.lastElementChild.textContent === "you Nice photo!", "Comment should render without submitting the form");
+```
+
+## Review questions
+
+<Accordions>
+  <Accordion title="If I write state.liked = true, does the heart update by itself?">
+    No. A plain JavaScript object doesn't update the DOM. Call `renderLike()` after changing it, or use `setLiked(true)`, which does both steps.
+  </Accordion>
+  <Accordion title="Why not store both liked and likeCount for this card?">
+    This card counts only your own like, so the count is always `0` or `1`. Derive it from `liked` so the heart and the count can't disagree.
+  </Accordion>
+  <Accordion title="Can another part of the program add a comment without clicking Post?">
+    Yes. It calls `addComment(text)`. The function validates the text, updates the array, and renders the list. The form is one way to call it, not a requirement.
+  </Accordion>
+</Accordions>
+
+## Stretch goal: Remember after refresh
+
+Right now, a reload creates a fresh `state` object. Use `localStorage` to save `liked` and `comments` after they change. Store them with `JSON.stringify()`; load and parse them before the first render. If there is no saved value or it cannot be parsed, use the same defaults as today. Serve the exercise from `localhost` for this stretch; storage behavior for pages opened as `file:` URLs varies by browser.
+
+Like the post, add a comment, and refresh. Both should still be there. Then unlike the post, delete the comment, and refresh again. Check that those changes survive too.
+
+**Due:** ____

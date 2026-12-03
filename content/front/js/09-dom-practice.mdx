@@ -182,6 +182,14 @@ $("#send").click();
 console.assert($("#comments").children.length === before + 1, "level 4: empty adds nothing");
 ```
 
+## Checkpoint: Can you delete the right comment?
+
+Post two comments with the same text. Now give each comment you add a **Delete** button. Click Delete on the second one. The first should stay, and Sara's starter comment should stay too. Using identical text makes it easier to catch a bug: your code needs to remove the row you clicked, not the first row with matching text.
+
+Before you move on, explain three things in your own words: what fires, which element gets removed, and why clicking Delete doesn't submit the form. Add one `console.assert` that checks the first row is still connected and the second isn't.
+
+Once that works, try [Session 10: State and Rendering](/front/js/10-state-and-rendering). You'll keep the same card and change where it gets its data.
+
 ## Review questions
 
 <Accordions>

@@ -20,6 +20,7 @@
     "07b-shop-session-fa",
     "---Phase 2 — Browser---",
     "08-browser-document-events-interfaces",
-    "09-dom-practice"
+    "09-dom-practice",
+    "10-state-and-rendering"
   ]
 }
